@@ -26,6 +26,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -277,6 +278,116 @@ def norm_metatft(raw, limit=120):
     return out
 
 
+# --------------------------------------------------------------------------- DataTFT augment ratings
+def parse_augment_group(t: str):
+    """Decode one DataTFT rating group into a list of 2-char augment codes.
+
+    Format (reverse engineered from the official site's augmentTier helper):
+      code := [A-Za-z0-9]{2}
+      optional top attachment: '1' codes '1'  or '(' codes ')'
+      optional bottom attachment: '2' codes '2' or '[' codes ']'
+    """
+    out = []
+    e = 0
+    n = len(t)
+    while e < n:
+        s = t[e:e + 2]
+        if not re.fullmatch(r"[A-Za-z0-9]{2}", s):
+            return None
+        e += 2
+        if e < n and t[e] in ("1", "("):
+            end = "1" if t[e] == "1" else ")"
+            e += 1
+            while e < n and t[e] != end:
+                if not re.fullmatch(r"[A-Za-z0-9]{2}", t[e:e + 2]):
+                    return None
+                e += 2
+            if e >= n or t[e] != end:
+                return None
+            e += 1
+        if e < n and t[e] in ("2", "["):
+            end = "2" if t[e] == "2" else "]"
+            e += 1
+            while e < n and t[e] != end:
+                if not re.fullmatch(r"[A-Za-z0-9]{2}", t[e:e + 2]):
+                    return None
+                e += 2
+            if e >= n or t[e] != end:
+                return None
+            e += 1
+        out.append(s)
+    return out
+
+
+def apply_datatft_augments(cfg):
+    """Decode DataTFT augment-tier/config and write normalized augments.json.
+
+    Official front-end weighted algorithm (augmentTier helper):
+      * every author with enabled && weight>0 contributes each rarity string;
+      * string = 6 '*'-separated parts, parts[0..4] = S,A,B,C,D groups, parts[5] = 's<season>';
+      * each code in group d earns (4-d)*weight, weight accumulates;
+      * avg = score/weight; S>=3.25, A>=2.5, B>=1.75, C>=1, else D.
+    """
+    d = cfg["data"]
+    version = str(d.get("version") or "")
+    authors = [a for a in d.get("authors", []) if a.get("enabled") and float(a.get("weight") or 0) > 0]
+    if not authors:
+        raise ValueError("no enabled DataTFT rating authors")
+    path = DATA / "augments.json"
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    augs = doc["data"]
+    by_code = {a["key"]: a for a in augs if a.get("key")}
+    score = defaultdict(float)
+    wsum = defaultdict(float)
+    parsed_codes = 0
+    unknown_codes = set()
+    for au in authors:
+        w = float(au["weight"])
+        for rarity in ("silver", "gold", "prismatic"):
+            parts = str(au.get(rarity) or "").split("*")
+            if len(parts) != 6 or parts[5] != f"s{d['season']}":
+                continue
+            seen = set()
+            for tier_idx, grp in enumerate(parts[:5]):
+                codes = parse_augment_group(grp)
+                if codes is None:
+                    raise ValueError(f"bad rating group: author={au.get('nameZh')} rarity={rarity} tier={tier_idx}")
+                for code in codes:
+                    if code in seen:
+                        continue
+                    seen.add(code)
+                    a = by_code.get(code)
+                    if not a:
+                        unknown_codes.add(code)
+                        continue
+                    parsed_codes += 1
+                    score[a["id"]] += (4 - tier_idx) * w
+                    wsum[a["id"]] += w
+    tiers = Counter()
+    matched = 0
+    for a in augs:
+        i = a["id"]
+        if i in wsum and wsum[i] > 0:
+            avg = score[i] / wsum[i]
+            tier = "S" if avg >= 3.25 else "A" if avg >= 2.5 else "B" if avg >= 1.75 else "C" if avg >= 1 else "D"
+            a["rating"] = tier
+            a["ratingScore"] = round(avg, 2)
+            a["ratingSource"] = "datatft"
+            tiers[tier] += 1
+            matched += 1
+        else:
+            a["rating"] = None
+            a["ratingScore"] = None
+            a["ratingSource"] = "datatft"
+    doc["rating_version"] = version
+    doc["rating_source"] = "DataTFT augment-tier/config"
+    doc["rating_updated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    write_json(path, doc)
+    return {"version": version, "authors": [a.get("nameZh") for a in authors],
+            "parsed_codes": parsed_codes, "unknown_codes": sorted(unknown_codes),
+            "matched": matched, "total": len(augs), "tiers": dict(tiers)}
+
+
 # --------------------------------------------------------------------------- validators
 def v_datatft_comps(d):
     return isinstance(d, dict) and d.get("code") == 1 and len(d.get("data", {}).get("list", [])) >= 10
@@ -377,15 +488,23 @@ def main():
     url = "https://api.datatft.com/augment-tier/config?platform=tft&season=19"
     st, raw, meta = http("GET", url)
     ok = False
+    aug_note = ""
+    aug_stats = None
     if st == 200:
         try:
             d = json.loads(raw.decode("utf-8"))
             ok = v_datatft_aug(d)
             if ok:
                 (RAW / "datatft_augment_tier.json").write_bytes(raw)
+                try:
+                    aug_stats = apply_datatft_augments(d)
+                    aug_note = f"decoded v{aug_stats['version']}: {aug_stats['matched']}/{aug_stats['total']} rated"
+                except Exception as e:
+                    ok = False
+                    meta["error"] = f"decode: {e}"
         except Exception as e:
             meta["error"] = f"parse: {e}"
-    record("datatft_augment_tier", url, "GET", st, meta, ok)
+    record("datatft_augment_tier", url, "GET", st, meta, ok, aug_note)
 
     # 5) OP.GG lineups markdown
     url = "https://op.gg/zh-cn/tft/meta-trends/comps.md"
@@ -414,7 +533,7 @@ def main():
             if ok:
                 (RAW / "opgg_augments.md").write_bytes(raw)
                 zero = bool(re.search(r"OP\s+0,\s*S\s+0,\s*A\s+0", md))
-                note = "ratings empty for current patch; normalized augments.json kept as last-good seed" if zero else "fetched"
+                note = "raw fetched; ratings empty for current patch, normalized ratings come from DataTFT" if zero else "raw fetched (not used for normalized ratings; DataTFT is the rating source)"
         except Exception as e:
             meta["error"] = f"parse: {e}"
     record("opgg_augments", url, "GET", st, meta, ok, note)
@@ -475,7 +594,8 @@ def main():
         "github_run_id": os.environ.get("GITHUB_RUN_ID", ""),
         "counts": counts,
         "sources": sources,
-        "augment_note": "augments.json is the last-good normalized rating table (OP.GG 19.1c seed). Raw upstream augment sources are fetched to raw/; decoding/merging is a follow-up.",
+        "augment_note": "augments.json ratings are decoded from DataTFT augment-tier/config using the official weighted algorithm (S/A/B/C/D); OP.GG augments.md is kept as raw only.",
+        "augment_stats": aug_stats,
     }
     write_json(DATA / "meta.json", meta_doc, indent=2)
 

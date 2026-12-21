@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-21T05:42:23Z",
+  "generated_at": "2026-12-21T05:51:16Z",
   "season": 19,
   "schema": "baizhu_data_meta_v1",
-  "github_run_id": "50737242547",
+  "github_run_id": "",
   "counts": {
     "datatft": 42,
     "opgg": 43,
     "official": 32,
     "metatft": 68,
     "augments_total": 357,
-    "augments_rated": 335
+    "augments_rated": 350
   },
   "sources": {
     "datatft_team_rank": {
@@ -17,7 +17,7 @@
       "method": "POST",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 677,
+      "elapsed_ms": 217,
       "bytes": 28744,
       "note": ""
     },
@@ -26,7 +26,7 @@
       "method": "POST",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 615,
+      "elapsed_ms": 157,
       "bytes": 6260,
       "note": ""
     },
@@ -35,7 +35,7 @@
       "method": "POST",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 669,
+      "elapsed_ms": 389,
       "bytes": 56303,
       "note": ""
     },
@@ -44,16 +44,16 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 586,
+      "elapsed_ms": 141,
       "bytes": 1005,
-      "note": ""
+      "note": "decoded v19.1: 350/357 rated"
     },
     "opgg_comps": {
       "url": "https://op.gg/zh-cn/tft/meta-trends/comps.md",
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 874,
+      "elapsed_ms": 594,
       "bytes": 15865,
       "note": ""
     },
@@ -62,16 +62,16 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 390,
+      "elapsed_ms": 358,
       "bytes": 592,
-      "note": "ratings empty for current patch; normalized augments.json kept as last-good seed"
+      "note": "raw fetched; ratings empty for current patch, normalized ratings come from DataTFT"
     },
     "official_lineups": {
       "url": "https://game.gtimg.cn/images/lol/act/tftzlkauto/json/lineupJson/s19/6/lineup_detail_total.json",
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 2380,
+      "elapsed_ms": 219,
       "bytes": 768884,
       "note": ""
     },
@@ -80,10 +80,29 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 1199,
+      "elapsed_ms": 2202,
       "bytes": 5839520,
       "note": ""
     }
   },
-  "augment_note": "augments.json is the last-good normalized rating table (OP.GG 19.1c seed). Raw upstream augment sources are fetched to raw/; decoding/merging is a follow-up."
+  "augment_note": "augments.json ratings are decoded from DataTFT augment-tier/config using the official weighted algorithm (S/A/B/C/D); OP.GG augments.md is kept as raw only.",
+  "augment_stats": {
+    "version": "19.1",
+    "authors": [
+      "ruiner"
+    ],
+    "parsed_codes": 350,
+    "unknown_codes": [
+      "FT"
+    ],
+    "matched": 350,
+    "total": 357,
+    "tiers": {
+      "B": 131,
+      "S": 40,
+      "A": 78,
+      "C": 82,
+      "D": 19
+    }
+  }
 }
