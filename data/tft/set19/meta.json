@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21T06:45:49Z",
+  "generated_at": "2026-12-21T18:39:20Z",
   "season": 19,
   "schema": "baizhu_data_meta_v1",
-  "github_run_id": "50745522531",
+  "github_run_id": "50871538662",
   "counts": {
     "datatft": 42,
-    "opgg": 43,
+    "opgg": 42,
     "official": 32,
     "metatft": 68,
     "augments_total": 357,
@@ -17,8 +17,8 @@
       "method": "POST",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 926,
-      "bytes": 28744,
+      "elapsed_ms": 690,
+      "bytes": 28631,
       "note": ""
     },
     "datatft_team_comps": {
@@ -26,8 +26,8 @@
       "method": "POST",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 731,
-      "bytes": 6260,
+      "elapsed_ms": 660,
+      "bytes": 6259,
       "note": ""
     },
     "datatft_team_list": {
@@ -35,8 +35,8 @@
       "method": "POST",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 742,
-      "bytes": 56068,
+      "elapsed_ms": 746,
+      "bytes": 56201,
       "note": ""
     },
     "datatft_augment_tier": {
@@ -44,7 +44,7 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 676,
+      "elapsed_ms": 650,
       "bytes": 1005,
       "note": "decoded v19.1: 350/357 rated"
     },
@@ -53,8 +53,8 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 259,
-      "bytes": 15852,
+      "elapsed_ms": 1006,
+      "bytes": 15750,
       "note": ""
     },
     "opgg_augments": {
@@ -62,8 +62,8 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 274,
-      "bytes": 746,
+      "elapsed_ms": 272,
+      "bytes": 5703,
       "note": "raw fetched (not used for normalized ratings; DataTFT is the rating source)"
     },
     "official_lineups": {
@@ -71,8 +71,17 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 2180,
+      "elapsed_ms": 1673,
       "bytes": 768884,
+      "note": ""
+    },
+    "metatft_builds": {
+      "url": "https://api-hc.metatft.com/tft-comps-api/comp_builds?queue=1100",
+      "method": "GET",
+      "http_status": 200,
+      "ok": true,
+      "elapsed_ms": 1159,
+      "bytes": 5645861,
       "note": ""
     },
     "metatft_comps": {
@@ -80,8 +89,8 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 1045,
-      "bytes": 5843252,
+      "elapsed_ms": 1046,
+      "bytes": 5831580,
       "note": ""
     }
   },
