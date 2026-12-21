@@ -40,9 +40,22 @@ data/tft/set19/
 
 ## 客户端拉取（后续接入）
 
-- 首选 `https://cdn.jsdelivr.net/gh/baolibaobao/BaiZhu-data@main/data/tft/set19/latest.json`，raw 备用；
+- 国内首选 Gitee raw：`https://gitee.com/<gitee-user>/BaiZhu-data/raw/main/data/tft/set19/latest.json`（GitHub Actions 每次抓取提交后实时 push 镜像到 Gitee）；
+- 备用：`https://raw.githubusercontent.com/baolibaobao/BaiZhu-data/main/data/tft/set19/latest.json` / jsDelivr；
 - 启动异步拉 `meta.json`，本地缓存 `%LOCALAPPDATA%\BaiZhu\data-cache\`，校验后原子替换，失败回退上次缓存/内置 JSON；
 - 详见客户端任务表 T28。
+
+## Gitee 实时镜像（push mirror）
+
+GitHub webhook 本身只是事件通知，Gitee 没有可直接接收 GitHub webhook 并自动 pull 的公开能力；因此采用更简单可靠的**同任务推送镜像**：`fetch.yml` 在提交数据到 GitHub 后，立即 `git push gitee HEAD:main`，与 GitHub 提交同一秒完成，无需额外服务器。
+
+启用步骤：
+
+1. 在 Gitee 用同一账号（或任意账号）新建**空的公开仓库** `BaiZhu-data`（不要初始化 README）；
+2. GitHub 仓库 `baolibaobao/BaiZhu-data` → Settings → Secrets and variables → Actions，新增 secrets：`GITEE_USERNAME`（Gitee 用户名/手机号/邮箱）、`GITEE_TOKEN`（Gitee 私人令牌，勾选 projects 写权限）；可选 variable `GITEE_REPO`（默认 `BaiZhu-data`）；
+3. 重新运行 `workflow_dispatch`，日志出现 `Mirrored to https://gitee.com/...` 即成功。
+
+未配置 secrets 时镜像步骤自动跳过，不影响 GitHub 侧数据更新。
 
 ## 说明
 

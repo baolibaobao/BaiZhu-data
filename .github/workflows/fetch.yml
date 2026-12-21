@@ -43,3 +43,19 @@ jobs:
             git commit -m "data: refresh TFT set19 sources ($(date -u +%Y-%m-%d))"
             git push
           fi
+
+      - name: Mirror to Gitee (realtime push mirror)
+        env:
+          GITEE_USERNAME: ${{ secrets.GITEE_USERNAME }}
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          GITEE_REPO: ${{ vars.GITEE_REPO }}
+        run: |
+          if [ -z "$GITEE_USERNAME" ] || [ -z "$GITEE_TOKEN" ]; then
+            echo "Gitee mirror skipped: configure repository secrets GITEE_USERNAME and GITEE_TOKEN (and optional variable GITEE_REPO) to enable."
+            exit 0
+          fi
+          REPO_NAME="${GITEE_REPO:-BaiZhu-data}"
+          git remote remove gitee 2>/dev/null || true
+          git remote add gitee "https://${GITEE_USERNAME}:${GITEE_TOKEN}@gitee.com/${GITEE_USERNAME}/${REPO_NAME}.git"
+          git push gitee HEAD:main
+          echo "Mirrored to https://gitee.com/${GITEE_USERNAME}/${REPO_NAME}"
