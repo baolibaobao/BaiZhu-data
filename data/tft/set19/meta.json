@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-21T05:40:59Z",
+  "generated_at": "2026-12-21T05:42:23Z",
   "season": 19,
   "schema": "baizhu_data_meta_v1",
-  "github_run_id": "",
+  "github_run_id": "50737242547",
   "counts": {
     "datatft": 42,
     "opgg": 43,
@@ -17,7 +17,7 @@
       "method": "POST",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 186,
+      "elapsed_ms": 677,
       "bytes": 28744,
       "note": ""
     },
@@ -26,7 +26,7 @@
       "method": "POST",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 157,
+      "elapsed_ms": 615,
       "bytes": 6260,
       "note": ""
     },
@@ -35,7 +35,7 @@
       "method": "POST",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 186,
+      "elapsed_ms": 669,
       "bytes": 56303,
       "note": ""
     },
@@ -44,7 +44,7 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 172,
+      "elapsed_ms": 586,
       "bytes": 1005,
       "note": ""
     },
@@ -53,8 +53,8 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 422,
-      "bytes": 15864,
+      "elapsed_ms": 874,
+      "bytes": 15865,
       "note": ""
     },
     "opgg_augments": {
@@ -62,7 +62,7 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 375,
+      "elapsed_ms": 390,
       "bytes": 592,
       "note": "ratings empty for current patch; normalized augments.json kept as last-good seed"
     },
@@ -71,7 +71,7 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 61,
+      "elapsed_ms": 2380,
       "bytes": 768884,
       "note": ""
     },
@@ -80,7 +80,7 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 1985,
+      "elapsed_ms": 1199,
       "bytes": 5839520,
       "note": ""
     }
