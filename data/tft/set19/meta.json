@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-21T05:52:13Z",
+  "generated_at": "2026-12-21T05:57:37Z",
   "season": 19,
   "schema": "baizhu_data_meta_v1",
-  "github_run_id": "50738477761",
+  "github_run_id": "50739137457",
   "counts": {
     "datatft": 42,
     "opgg": 43,
@@ -17,7 +17,7 @@
       "method": "POST",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 769,
+      "elapsed_ms": 636,
       "bytes": 28744,
       "note": ""
     },
@@ -26,7 +26,7 @@
       "method": "POST",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 816,
+      "elapsed_ms": 518,
       "bytes": 6260,
       "note": ""
     },
@@ -35,7 +35,7 @@
       "method": "POST",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 806,
+      "elapsed_ms": 826,
       "bytes": 56303,
       "note": ""
     },
@@ -44,7 +44,7 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 739,
+      "elapsed_ms": 596,
       "bytes": 1005,
       "note": "decoded v19.1: 350/357 rated"
     },
@@ -53,8 +53,8 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 457,
-      "bytes": 15865,
+      "elapsed_ms": 283,
+      "bytes": 15869,
       "note": ""
     },
     "opgg_augments": {
@@ -62,16 +62,16 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 436,
-      "bytes": 592,
-      "note": "raw fetched; ratings empty for current patch, normalized ratings come from DataTFT"
+      "elapsed_ms": 189,
+      "bytes": 746,
+      "note": "raw fetched (not used for normalized ratings; DataTFT is the rating source)"
     },
     "official_lineups": {
       "url": "https://game.gtimg.cn/images/lol/act/tftzlkauto/json/lineupJson/s19/6/lineup_detail_total.json",
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 2899,
+      "elapsed_ms": 1330,
       "bytes": 768884,
       "note": ""
     },
@@ -80,7 +80,7 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 879,
+      "elapsed_ms": 1377,
       "bytes": 5839520,
       "note": ""
     }
