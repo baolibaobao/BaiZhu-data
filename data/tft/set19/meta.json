@@ -1,0 +1,89 @@
+{
+  "generated_at": "2026-12-21T05:40:59Z",
+  "season": 19,
+  "schema": "baizhu_data_meta_v1",
+  "github_run_id": "",
+  "counts": {
+    "datatft": 42,
+    "opgg": 43,
+    "official": 32,
+    "metatft": 68,
+    "augments_total": 357,
+    "augments_rated": 335
+  },
+  "sources": {
+    "datatft_team_rank": {
+      "url": "https://api.datatft.com/team/rank",
+      "method": "POST",
+      "http_status": 200,
+      "ok": true,
+      "elapsed_ms": 186,
+      "bytes": 28744,
+      "note": ""
+    },
+    "datatft_team_comps": {
+      "url": "https://api.datatft.com/team/comps",
+      "method": "POST",
+      "http_status": 200,
+      "ok": true,
+      "elapsed_ms": 157,
+      "bytes": 6260,
+      "note": ""
+    },
+    "datatft_team_list": {
+      "url": "https://api.datatft.com/team/list",
+      "method": "POST",
+      "http_status": 200,
+      "ok": true,
+      "elapsed_ms": 186,
+      "bytes": 56303,
+      "note": ""
+    },
+    "datatft_augment_tier": {
+      "url": "https://api.datatft.com/augment-tier/config?platform=tft&season=19",
+      "method": "GET",
+      "http_status": 200,
+      "ok": true,
+      "elapsed_ms": 172,
+      "bytes": 1005,
+      "note": ""
+    },
+    "opgg_comps": {
+      "url": "https://op.gg/zh-cn/tft/meta-trends/comps.md",
+      "method": "GET",
+      "http_status": 200,
+      "ok": true,
+      "elapsed_ms": 422,
+      "bytes": 15864,
+      "note": ""
+    },
+    "opgg_augments": {
+      "url": "https://op.gg/zh-cn/tft/meta-trends/augments.md",
+      "method": "GET",
+      "http_status": 200,
+      "ok": true,
+      "elapsed_ms": 375,
+      "bytes": 592,
+      "note": "ratings empty for current patch; normalized augments.json kept as last-good seed"
+    },
+    "official_lineups": {
+      "url": "https://game.gtimg.cn/images/lol/act/tftzlkauto/json/lineupJson/s19/6/lineup_detail_total.json",
+      "method": "GET",
+      "http_status": 200,
+      "ok": true,
+      "elapsed_ms": 61,
+      "bytes": 768884,
+      "note": ""
+    },
+    "metatft_comps": {
+      "url": "https://api-hc.metatft.com/tft-comps-api/comp_options?queue=1100",
+      "method": "GET",
+      "http_status": 200,
+      "ok": true,
+      "elapsed_ms": 1985,
+      "bytes": 5839520,
+      "note": ""
+    }
+  },
+  "augment_note": "augments.json is the last-good normalized rating table (OP.GG 19.1c seed). Raw upstream augment sources are fetched to raw/; decoding/merging is a follow-up."
+}

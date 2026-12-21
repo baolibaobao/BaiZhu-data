@@ -1,0 +1,45 @@
+name: fetch-tft-data
+
+on:
+  schedule:
+    # UTC 02:17, roughly every 3 days (GitHub cron is best-effort and may be delayed)
+    - cron: "17 2 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-tft-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch all sources (sequential, polite)
+        env:
+          PYTHONIOENCODING: utf-8
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: python scripts/fetch_all.py
+
+      - name: Commit data if changed
+        run: |
+          git config user.name "baizhu-data-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then
+            echo "No data changes"
+          else
+            git commit -m "data: refresh TFT set19 sources ($(date -u +%Y-%m-%d))"
+            git push
+          fi
