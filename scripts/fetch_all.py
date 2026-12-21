@@ -184,6 +184,11 @@ def parse_opgg_comps(md: str):
             hs.append(hero(c["key"], 1, carry_map.get(un, []), un in carry_map))
         if not hs:
             continue
+        # 星级：OP.GG 的 md 不带星级，用「装备最多且费用 <= 3」的单位当主 C → 3 星
+        cands = [h for h in hs if h["cost"] <= 3 and (h["items"] or h["carry"])]
+        if cands and not any(h["star"] >= 3 for h in hs):
+            best = min(cands, key=lambda h: (-len(h["items"]), h["cost"]))
+            best["star"] = 3
         out.append({"rank": rank, "name": name, "tier": tier, "avg": avg, "top4": top4,
                     "win": win, "pick": pick, "games": games, "heroes": hs})
     out.sort(key=lambda x: x["rank"])
@@ -232,8 +237,9 @@ def norm_official(raw):
     return out
 
 
-def norm_metatft(raw, limit=120):
+def norm_metatft(raw, limit=120, carry_by_cluster=None):
     opts = raw.get("results", {}).get("options", {})
+    carry_by_cluster = carry_by_cluster or {}
     cands = []
     for cluster, levels in opts.items():
         if not isinstance(levels, dict):
@@ -262,6 +268,14 @@ def norm_metatft(raw, limit=120):
             base = re.sub(r"_\d+$", "", traits[0])
             tname = TRAIT_MAP.get(base, "")
         hs = [hero(k) for k in keys]
+        # 星级：MetaTFT 的 comp_options 不带星级，用 comp_builds 里该 cluster「出装最多」的单位
+        # 当主 C；主 C 费用 <= 3 的按 3 星（重抽阵容），否则保持 2 星。
+        carry = carry_by_cluster.get(str(e.get("cluster") or ""))
+        if carry:
+            for h in hs:
+                if h["key"] == carry and h["cost"] <= 3:
+                    h["star"] = 3
+                    break
         top_units = sorted(hs, key=lambda h: -h["cost"])[:2]
         name = ((tname + " ") if tname else "") + "/".join(h["name_cn"] for h in top_units)
         sc = float(e.get("score") or 0)
@@ -273,7 +287,9 @@ def norm_metatft(raw, limit=120):
             "avg": float(e.get("avg") or 0),
             "count": int(e.get("count") or 0),
             "score": sc,
+            "cluster": str(e.get("cluster") or ""),
             "heroes": hs,
+            "stage_heroes": {"l9": hs},
         })
     return out
 
@@ -554,6 +570,25 @@ def main():
     record("official_lineups", url, "GET", st, meta, ok)
 
     # 8) MetaTFT comp options (large raw; normalized top120)
+    #    先取 comp_builds（每 cluster 各单位出装统计），用来推断主 C → 星级
+    carry_by_cluster = {}
+    try:
+        url_b = "https://api-hc.metatft.com/tft-comps-api/comp_builds?queue=1100"
+        st_b, raw_b, meta_b = http("GET", url_b)
+        if st_b == 200:
+            db = json.loads(raw_b.decode("utf-8"))
+            (RAW / "metatft_builds.json").write_bytes(raw_b)
+            for cluster, info in (db.get("results") or {}).items():
+                builds = info.get("builds") or []
+                if not builds:
+                    continue
+                best = max(builds, key=lambda b: int(b.get("count") or 0))
+                if best.get("unit"):
+                    carry_by_cluster[str(cluster)] = best["unit"]
+        record("metatft_builds", url_b, "GET", st_b, meta_b, st_b == 200)
+    except Exception as e:
+        record("metatft_builds", "comp_builds", "GET", 0, {"error": f"parse: {e}"}, False)
+
     url = "https://api-hc.metatft.com/tft-comps-api/comp_options?queue=1100"
     st, raw, meta = http("GET", url)
     ok = False
@@ -563,7 +598,8 @@ def main():
             ok = v_metatft(d)
             if ok:
                 (RAW / "metatft_comps.json").write_bytes(raw)
-                write_json(DATA / "compositions_metatft.json", norm_metatft(d))
+                write_json(DATA / "compositions_metatft.json",
+                           norm_metatft(d, carry_by_cluster=carry_by_cluster))
         except Exception as e:
             meta["error"] = f"parse: {e}"
     record("metatft_comps", url, "GET", st, meta, ok)
