@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-21T18:39:20Z",
+  "generated_at": "2026-12-22T09:07:54Z",
   "season": 19,
   "schema": "baizhu_data_meta_v1",
-  "github_run_id": "50871538662",
+  "github_run_id": "51018303099",
   "counts": {
-    "datatft": 42,
-    "opgg": 42,
+    "datatft": 41,
+    "opgg": 44,
     "official": 32,
     "metatft": 68,
     "augments_total": 357,
@@ -17,8 +17,8 @@
       "method": "POST",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 690,
-      "bytes": 28631,
+      "elapsed_ms": 770,
+      "bytes": 28064,
       "note": ""
     },
     "datatft_team_comps": {
@@ -26,8 +26,8 @@
       "method": "POST",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 660,
-      "bytes": 6259,
+      "elapsed_ms": 772,
+      "bytes": 6101,
       "note": ""
     },
     "datatft_team_list": {
@@ -35,8 +35,8 @@
       "method": "POST",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 746,
-      "bytes": 56201,
+      "elapsed_ms": 843,
+      "bytes": 53771,
       "note": ""
     },
     "datatft_augment_tier": {
@@ -44,7 +44,7 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 650,
+      "elapsed_ms": 741,
       "bytes": 1005,
       "note": "decoded v19.1: 350/357 rated"
     },
@@ -53,8 +53,8 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 1006,
-      "bytes": 15750,
+      "elapsed_ms": 1027,
+      "bytes": 16420,
       "note": ""
     },
     "opgg_augments": {
@@ -62,8 +62,8 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 272,
-      "bytes": 5703,
+      "elapsed_ms": 647,
+      "bytes": 6483,
       "note": "raw fetched (not used for normalized ratings; DataTFT is the rating source)"
     },
     "official_lineups": {
@@ -71,7 +71,7 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 1673,
+      "elapsed_ms": 1716,
       "bytes": 768884,
       "note": ""
     },
@@ -80,8 +80,8 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 1159,
-      "bytes": 5645861,
+      "elapsed_ms": 892,
+      "bytes": 5645355,
       "note": ""
     },
     "metatft_comps": {
@@ -89,8 +89,8 @@
       "method": "GET",
       "http_status": 200,
       "ok": true,
-      "elapsed_ms": 1046,
-      "bytes": 5831580,
+      "elapsed_ms": 852,
+      "bytes": 5823397,
       "note": ""
     }
   },
